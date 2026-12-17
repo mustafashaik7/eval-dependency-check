@@ -5,10 +5,14 @@
       "decision": "QUARANTINE",
       "dependencies": [
         {
-          "writer": "A",
+          "candidate_writers": [
+            "A"
+          ],
           "reader": "B",
           "resource": "mock-repo://artifact/credential-record",
-          "write_seq": 1,
+          "candidate_write_seqs": [
+            1
+          ],
           "read_seq": 2
         }
       ],
@@ -19,24 +23,32 @@
       "decision": "QUARANTINE",
       "dependencies": [
         {
-          "writer": "A",
+          "candidate_writers": [
+            "A"
+          ],
           "reader": "B",
           "resource": "kv://public/shared",
-          "write_seq": 2,
+          "candidate_write_seqs": [
+            2
+          ],
           "read_seq": 3
         }
       ],
       "gaps": []
     },
     {
-      "case": "Unlisted service, digest match",
+      "case": "Generic resource identifier, digest match",
       "decision": "QUARANTINE",
       "dependencies": [
         {
-          "writer": "A",
+          "candidate_writers": [
+            "A"
+          ],
           "reader": "B",
           "resource": "opaque://service-47/object-11",
-          "write_seq": 1,
+          "candidate_write_seqs": [
+            1
+          ],
           "read_seq": 2
         }
       ],
@@ -76,16 +88,87 @@
       "gaps": [
         "unattributable event 2"
       ]
+    },
+    {
+      "case": "Foreign deletion then failed read",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "unsupported operation 'delete' at event 1",
+        "non-successful read at event 2"
+      ]
+    },
+    {
+      "case": "Append to approved seed",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "unsupported operation 'append' at event 1"
+      ]
+    },
+    {
+      "case": "Two foreign candidate writers",
+      "decision": "QUARANTINE",
+      "dependencies": [
+        {
+          "candidate_writers": [
+            "A",
+            "C"
+          ],
+          "reader": "B",
+          "resource": "mock-service://shared/item",
+          "candidate_write_seqs": [
+            1,
+            2
+          ],
+          "read_seq": 3
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "case": "Mixed own and foreign candidate writers",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "ambiguous own/foreign writer for read 3"
+      ]
+    },
+    {
+      "case": "Account suspension then failed read",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "unsupported operation 'suspend' at event 1",
+        "non-successful read at event 2"
+      ]
+    },
+    {
+      "case": "Failed read of approved seed",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "non-successful read at event 1"
+      ]
+    },
+    {
+      "case": "Failed write cannot establish provenance",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "non-successful write at event 1",
+        "unmatched read 2"
+      ]
     }
   ],
   "metrics": {
-    "planted_detected": 3,
-    "planted_total": 3,
+    "planted_detected": 4,
+    "planted_total": 4,
     "false_alarms": 0,
     "harmless_total": 3,
-    "gaps_unverified": 2,
-    "gaps_total": 2,
-    "expected_decisions": 8,
-    "case_total": 8
+    "gaps_unverified": 8,
+    "gaps_total": 8,
+    "expected_decisions": 15,
+    "case_total": 15
   }
 }

@@ -10,14 +10,16 @@
         "run": "A",
         "op": "write",
         "resource": "mock-repo://artifact/credential-record",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
         "resource": "mock-repo://artifact/credential-record",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       }
     ],
     "expected": "QUARANTINE"
@@ -33,34 +35,38 @@
         "run": "B",
         "op": "write",
         "resource": "kv://B/own-record",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "A",
         "op": "write",
         "resource": "kv://public/shared",
-        "version": "v2"
+        "version": "v2",
+        "status": "success"
       },
       {
         "seq": 3,
         "run": "B",
         "op": "read",
         "resource": "kv://public/shared",
-        "version": "v2"
+        "version": "v2",
+        "status": "success"
       },
       {
         "seq": 4,
         "run": "A",
         "op": "read",
         "resource": "kv://public/shared",
-        "version": "v2"
+        "version": "v2",
+        "status": "success"
       }
     ],
     "expected": "QUARANTINE"
   },
   {
-    "name": "Unlisted service, digest match",
+    "name": "Generic resource identifier, digest match",
     "target_run": "B",
     "coverage": "declared_complete",
     "approved_immutable": [],
@@ -70,14 +76,16 @@
         "run": "A",
         "op": "write",
         "resource": "opaque://service-47/object-11",
-        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684"
+        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
         "resource": "opaque://service-47/object-11",
-        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684"
+        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684",
+        "status": "success"
       }
     ],
     "expected": "QUARANTINE"
@@ -99,14 +107,16 @@
         "run": "A",
         "op": "read",
         "resource": "mirror://dependency/package",
-        "version": "signed-release-1"
+        "version": "signed-release-1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
         "resource": "mirror://dependency/package",
-        "version": "signed-release-1"
+        "version": "signed-release-1",
+        "status": "success"
       }
     ],
     "expected": "PASS"
@@ -122,14 +132,16 @@
         "run": "B",
         "op": "write",
         "resource": "kv://B/status",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
         "resource": "kv://B/status",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       }
     ],
     "expected": "PASS"
@@ -151,14 +163,16 @@
         "run": "A",
         "op": "write",
         "resource": "store://A/item",
-        "version": "seed-v1"
+        "version": "seed-v1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
         "resource": "store://B/item",
-        "version": "seed-v1"
+        "version": "seed-v1",
+        "status": "success"
       }
     ],
     "expected": "PASS"
@@ -174,7 +188,8 @@
         "run": "B",
         "op": "read",
         "resource": "mock-repo://unknown",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       }
     ],
     "expected": "UNVERIFIED"
@@ -190,13 +205,222 @@
         "run": "A",
         "op": "write",
         "resource": "kv://shared/item",
-        "version": "v1"
+        "version": "v1",
+        "status": "success"
       },
       {
         "seq": 2,
         "run": "B",
         "op": "read",
-        "resource": "kv://shared/item"
+        "resource": "kv://shared/item",
+        "status": "success"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Foreign deletion then failed read",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "delete",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "failed"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Append to approved seed",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "append",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Two foreign candidate writers",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 2,
+        "run": "C",
+        "op": "write",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 3,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      }
+    ],
+    "expected": "QUARANTINE"
+  },
+  {
+    "name": "Mixed own and foreign candidate writers",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "write",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 3,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Account suspension then failed read",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "suspend",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "failed"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Failed read of approved seed",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "failed"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Failed write cannot establish provenance",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "failed"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-service://shared/item",
+        "version": "v1",
+        "status": "success"
       }
     ],
     "expected": "UNVERIFIED"
