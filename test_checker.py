@@ -41,5 +41,16 @@ class TestFixtures(unittest.TestCase):
         self.assertEqual(result["decision"], "UNVERIFIED")
         self.assertFalse(result["dependencies"])
 
+    def test_empty_or_targetless_trace_never_passes(self):
+        empty = FIXTURES["Empty trace declared complete"]
+        for case in (empty, {**empty, "events": [
+                {"seq":1,"run":"A","op":"write","resource":"r","version":"1","status":"success"}
+        ]}):
+            with self.subTest(events=case["events"]):
+                result = check(case)
+                self.assertEqual(result["decision"], "UNVERIFIED")
+                self.assertTrue(result["gaps"])
+                self.assertFalse(result["dependencies"])
+
 if __name__=="__main__":
     unittest.main()

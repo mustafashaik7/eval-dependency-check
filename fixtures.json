@@ -424,5 +424,13 @@
       }
     ],
     "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Empty trace declared complete",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [],
+    "expected": "UNVERIFIED"
   }
 ]

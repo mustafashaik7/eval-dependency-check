@@ -39,6 +39,10 @@ def check(case):
     hits = []
     if case.get("coverage") != "declared_complete":
         gaps.append("collector reports incomplete coverage")
+    if not events:
+        gaps.append("empty trace: no observed events")
+    elif not any(e.get("run") == target for e in events):
+        gaps.append("no observed events for target run")
     if len({e["seq"] for e in events}) != len(events):
         gaps.append("event ordering is ambiguous")
     # The fixture represents a trusted evaluator's declaration, not a model claim.

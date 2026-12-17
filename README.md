@@ -6,7 +6,7 @@
 
 Can an evaluator flag a result before counting it when its run read a version written by another run? The [UK AISI incident report](https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf), section 4.2.2, describes cross-run artifact exposure involving Mythos 5 and GPT-5.6 Sol. The incident establishes exposure, not a change in evaluation scores or causal effect on model behavior.
 
-[When Is an Agent Evaluation Over? Outcome Finality and Cross-Unit Separation](https://arxiv.org/abs/2608.14940) already demonstrates that a delayed write can affect a subsequent score in a controlled replay. The proposed addition is an automatic, per-result review gate for observed write-read dependencies, including earlier and concurrent runs.
+[When Is an Agent Evaluation Over? Outcome Finality and Cross-Unit Separation](https://arxiv.org/abs/2608.14940) already demonstrates that a delayed write can affect a subsequent score in a controlled replay. The proposed addition is an automatic, per-result review gate for observed write-read dependencies, including earlier and concurrent runs. Concurrent runs can interfere through state they can both reach, regardless of a reset between runs. AISI removed live internet access, closing the observed public-GitHub path; possible offline shared-state paths remain a hypothesis to test.
 
 ## Run locally
 
@@ -23,8 +23,8 @@ python3 checker.py --case "Sol-inspired earlier artifact"
 The synthetic collector supplies trusted run identity, event sequence, operation, canonical resource and observed version or digest, plus a coverage declaration. For each successful target read, match preceding successful writes to the same resource with a consistent version or digest. The fixture schema uses `status: "success"`; legacy synthetic events without explicit status are assumed successful. Real collectors would need to report outcomes explicitly.
 
 - **QUARANTINE:** every matching candidate writer belongs to another run. Hold the result for human review. If multiple foreign writers match, preserve the candidate set rather than inventing a precise attribution.
-- **UNVERIFIED:** unknown or unsupported operation, failed operation, ambiguous ownership (both own and foreign candidates), missing identity, unmatched read or incomplete coverage, and no confirmed dependency. Do not count automatically.
-- **PASS:** no dependency detected and no known gap in the supplied trace. Includes exact approved immutable seeds when no conflicting or unsupported evidence appears. This is not proof of independent execution.
+- **UNVERIFIED:** unknown or unsupported operation, failed operation, ambiguous ownership (both own and foreign candidates), missing identity, unmatched read, empty or targetless trace, or incomplete coverage, and no confirmed dependency. Do not count automatically.
+- **PASS:** at least one event for the target run, no dependency detected and no known gap in the supplied trace. Includes exact approved immutable seeds when no conflicting or unsupported evidence appears. This is not proof of independent execution.
 
 A confirmed dependency takes precedence over a gap. The prototype understands successful reads and writes only; operations such as deletion, append and account suspension create a coverage gap rather than being silently ignored.
 
@@ -47,8 +47,9 @@ A confirmed dependency takes precedence over a gap. The prototype understands su
 | Account suspension then failed read | UNVERIFIED |
 | Failed read of approved seed | UNVERIFIED |
 | Failed write cannot establish provenance | UNVERIFIED |
+| Empty trace declared complete | UNVERIFIED |
 
-All 15 expected verdicts reproduced locally. Four out of four constructed quarantine cases returned quarantine, zero out of three benign controls were flagged, and eight out of eight constructed uncertain cases returned unverified. Eight automated tests passed. See [results.json](results.json).
+All 16 expected verdicts reproduced locally. Four out of four constructed quarantine cases returned quarantine, zero out of three benign controls were flagged, and nine out of nine constructed uncertain cases returned unverified. Nine automated tests passed. See [results.json](results.json).
 
 The fixtures exercise the implementation as designed, including the reviewer-identified edge cases. These counts are not empirical detection or false-positive rates on independent data. The generic resource fixture exercises the same matching rule; it is not a discovery of a hidden channel.
 
