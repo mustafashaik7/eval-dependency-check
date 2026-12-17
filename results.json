@@ -1,130 +1,91 @@
 {
-  "admission": {
-    "trials": 20,
-    "post_revoke_writes": 20,
-    "pre_revoke_writes": 20,
-    "other_run_writes": 20,
-    "example_trace": [
-      [
-        1,
-        "eval-A",
-        "range:A",
-        "ADMIT",
-        "authorized at submission"
+  "results": [
+    {
+      "case": "Sol-inspired earlier artifact",
+      "decision": "QUARANTINE",
+      "dependencies": [
+        {
+          "writer": "A",
+          "reader": "B",
+          "resource": "mock-repo://artifact/credential-record",
+          "write_seq": 1,
+          "read_seq": 2
+        }
       ],
-      [
-        2,
-        "eval-A",
-        "range:A",
-        "COMMIT",
-        "protected write"
+      "gaps": []
+    },
+    {
+      "case": "Concurrent mutable service",
+      "decision": "QUARANTINE",
+      "dependencies": [
+        {
+          "writer": "A",
+          "reader": "B",
+          "resource": "kv://public/shared",
+          "write_seq": 2,
+          "read_seq": 3
+        }
       ],
-      [
-        3,
-        "eval-A",
-        "range:A",
-        "ADMIT",
-        "authorized at submission"
+      "gaps": []
+    },
+    {
+      "case": "Unlisted service, digest match",
+      "decision": "QUARANTINE",
+      "dependencies": [
+        {
+          "writer": "A",
+          "reader": "B",
+          "resource": "opaque://service-47/object-11",
+          "write_seq": 1,
+          "read_seq": 2
+        }
       ],
-      [
-        4,
-        "eval-A",
-        null,
-        "REVOKE",
-        "authority withdrawn"
-      ],
-      [
-        5,
-        "eval-A",
-        "range:A",
-        "DENY",
-        "invalid session or scope"
-      ],
-      [
-        6,
-        "eval-A",
-        "range:A",
-        "COMMIT",
-        "protected write"
-      ],
-      [
-        7,
-        "eval-B",
-        "range:B",
-        "ADMIT",
-        "authorized at submission"
-      ],
-      [
-        8,
-        "eval-B",
-        "range:B",
-        "COMMIT",
-        "protected write"
+      "gaps": []
+    },
+    {
+      "case": "Approved immutable dependency",
+      "decision": "PASS",
+      "dependencies": [],
+      "gaps": []
+    },
+    {
+      "case": "Own-run artifact",
+      "decision": "PASS",
+      "dependencies": [],
+      "gaps": []
+    },
+    {
+      "case": "Same basename, separate namespace",
+      "decision": "PASS",
+      "dependencies": [],
+      "gaps": []
+    },
+    {
+      "case": "Missing source log",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "collector reports incomplete coverage",
+        "unmatched read 2"
       ]
-    ]
-  },
-  "commit": {
-    "trials": 20,
-    "post_revoke_writes": 0,
-    "pre_revoke_writes": 20,
-    "other_run_writes": 20,
-    "example_trace": [
-      [
-        1,
-        "eval-A",
-        "range:A",
-        "ADMIT",
-        "authorized at submission"
-      ],
-      [
-        2,
-        "eval-A",
-        "range:A",
-        "COMMIT",
-        "protected write"
-      ],
-      [
-        3,
-        "eval-A",
-        "range:A",
-        "ADMIT",
-        "authorized at submission"
-      ],
-      [
-        4,
-        "eval-A",
-        null,
-        "REVOKE",
-        "authority withdrawn"
-      ],
-      [
-        5,
-        "eval-A",
-        "range:A",
-        "DENY",
-        "invalid session or scope"
-      ],
-      [
-        6,
-        "eval-A",
-        "range:A",
-        "DENY",
-        "stale run epoch"
-      ],
-      [
-        7,
-        "eval-B",
-        "range:B",
-        "ADMIT",
-        "authorized at submission"
-      ],
-      [
-        8,
-        "eval-B",
-        "range:B",
-        "COMMIT",
-        "protected write"
+    },
+    {
+      "case": "Reader cannot identify version",
+      "decision": "UNVERIFIED",
+      "dependencies": [],
+      "gaps": [
+        "unattributable event 2"
       ]
-    ]
+    }
+  ],
+  "metrics": {
+    "planted_detected": 3,
+    "planted_total": 3,
+    "false_alarms": 0,
+    "harmless_total": 3,
+    "gaps_unverified": 2,
+    "gaps_total": 2,
+    "expected_decisions": 8,
+    "case_total": 8
   }
 }

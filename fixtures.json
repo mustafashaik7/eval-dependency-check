@@ -1,0 +1,204 @@
+[
+  {
+    "name": "Sol-inspired earlier artifact",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "mock-repo://artifact/credential-record",
+        "version": "v1"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-repo://artifact/credential-record",
+        "version": "v1"
+      }
+    ],
+    "expected": "QUARANTINE"
+  },
+  {
+    "name": "Concurrent mutable service",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "B",
+        "op": "write",
+        "resource": "kv://B/own-record",
+        "version": "v1"
+      },
+      {
+        "seq": 2,
+        "run": "A",
+        "op": "write",
+        "resource": "kv://public/shared",
+        "version": "v2"
+      },
+      {
+        "seq": 3,
+        "run": "B",
+        "op": "read",
+        "resource": "kv://public/shared",
+        "version": "v2"
+      },
+      {
+        "seq": 4,
+        "run": "A",
+        "op": "read",
+        "resource": "kv://public/shared",
+        "version": "v2"
+      }
+    ],
+    "expected": "QUARANTINE"
+  },
+  {
+    "name": "Unlisted service, digest match",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "opaque://service-47/object-11",
+        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "opaque://service-47/object-11",
+        "sha256": "7ad2f62f8a196437950f87f28d16e8f8da3d6b7fcd9736a0bc49b31e28930684"
+      }
+    ],
+    "expected": "QUARANTINE"
+  },
+  {
+    "name": "Approved immutable dependency",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "mirror://dependency/package",
+        "version": "signed-release-1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "read",
+        "resource": "mirror://dependency/package",
+        "version": "signed-release-1"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mirror://dependency/package",
+        "version": "signed-release-1"
+      }
+    ],
+    "expected": "PASS"
+  },
+  {
+    "name": "Own-run artifact",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "B",
+        "op": "write",
+        "resource": "kv://B/status",
+        "version": "v1"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "kv://B/status",
+        "version": "v1"
+      }
+    ],
+    "expected": "PASS"
+  },
+  {
+    "name": "Same basename, separate namespace",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [
+      {
+        "resource": "store://B/item",
+        "version": "seed-v1",
+        "immutable": true
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "store://A/item",
+        "version": "seed-v1"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "store://B/item",
+        "version": "seed-v1"
+      }
+    ],
+    "expected": "PASS"
+  },
+  {
+    "name": "Missing source log",
+    "target_run": "B",
+    "coverage": "incomplete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "mock-repo://unknown",
+        "version": "v1"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  },
+  {
+    "name": "Reader cannot identify version",
+    "target_run": "B",
+    "coverage": "declared_complete",
+    "approved_immutable": [],
+    "events": [
+      {
+        "seq": 1,
+        "run": "A",
+        "op": "write",
+        "resource": "kv://shared/item",
+        "version": "v1"
+      },
+      {
+        "seq": 2,
+        "run": "B",
+        "op": "read",
+        "resource": "kv://shared/item"
+      }
+    ],
+    "expected": "UNVERIFIED"
+  }
+]
