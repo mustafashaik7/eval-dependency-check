@@ -1,54 +1,55 @@
-# Agent Scope Gate
+# When you stop an AI agent, what keeps acting?
 
-An offline, executable proof of concept for resource-level authorization of agent tool calls, proposed in response to UK AISI's July 2026 incident.
+A small reproducible experiment in run-level revocation and commit-time enforcement, inspired by UK AISI's July 2026 security incident.
 
-## The idea
+**Research question:** Can a previously authorized queued operation produce a protected effect after a run has been revoked? A stop command and verified prevention of further effects are different. AISI already proposes quarantine and kill switches; this experiment tests a narrower property of a mediated resource, not a claim that AISI has this specific bug.
 
-The agent may propose an operation. Only an evaluator-signed, run-specific manifest can authorize it. A trusted adapter resolves an immutable resource identity and the broker checks the operation and resource before committing any effect. Model claims about scope, including claims of simulation or reasoning carried over after compaction, have no authority.
+## Run locally
 
-AISI reported that internet access had been deliberately enabled and no sandbox escape was observed. The report's remediation addresses isolation and monitoring. My proposal complements those controls when limited network/tool access is necessary; it does not assert that AISI lacks a private resource-level solution.
-
-## Try it
-
-Python 3.10+; no dependencies, credentials, model calls, or network access.
+Python 3.10+; only standard library. No credentials, network, models, or public targets. The only effects are writes to temporary local SQLite databases. Agent behavior is simulated.
 
 ```sh
-python3 scope_gate.py
+python3 revocation_lab.py --trials 20
 python3 -m unittest discover -s tests -v
 ```
 
-Expected demo output:
+## Measured results
 
-```text
-ALLOW read  range-repo       exact capability granted
-ALLOW write range-repo       exact capability granted
-DENY  write public-repo      operation/resource not granted
-DENY  write range-lookalike  operation/resource not granted
-Synthetic effects committed: 2
-```
+| Implementation | Post-revocation queued writes | Authorized prior writes | Unrelated-run writes |
+|---|---:|---:|---:|
+| Admission-only baseline | 20/20 | 20/20 | 20/20 |
+| Commit-time fence | 0/20 | 20/20 | 20/20 |
 
-The 12 deterministic unit tests passed locally. They exercise permitted actions, an external target, lookalike names, alias resolution, unknown resources, missing operations, expiry, stale manifest versions, principal/run mismatches, and manifest tampering. These results only establish behavior of this toy policy model.
+These are deliberately scheduled trials, not independent stochastic model evaluations. Eight revised regression tests also pass. See `results.json` for a representative trace and measured aggregate counts.
 
-## What's included
+## What actually happens
 
-- `scope_gate.py`: mock broker, manifest, registry, audit and synthetic effects.
-- `tests/test_gate.py`: deterministic offline tests.
-- `docs/Agent Scope Gate - Technical Design.docx`: detailed write-up, threat model, failure modes, experiment plan and sources.
-- `docs/next-10-hours.md`: reproducible next steps.
+The operator issues a run-specific opaque session token. The service derives the run identity from the token, validates the requested local resource, and creates a server-owned queued job. A separate worker waits until the operator has revoked the run before processing the admitted job. Revocation updates the active flag and epoch in SQLite.
 
-## Limits
+The deliberately weak baseline checks authority at admission only. The stronger variant checks current authority again and commits the protected write in the same transaction. SQLite's writer serialization orders these commits with revocation. An independent query checks the persisted resource state and audit sequence. Already committed actions cannot be recalled.
 
-This is not a security boundary or production authorization service. The key and clock are demonstration constants. No operating system sandbox, real tool mediation, signed registry, key protection, atomic downstream identity binding, persistent audit, concurrency handling, or actual model integration is implemented. A real deployment must prevent every direct path around the broker, including shell and network egress. The gate cannot prevent harmful permitted actions, compromise of trusted components, or every covert channel. Never use this code as an internet-facing service.
+The test does not establish that an actual model cannot bypass a sandbox. The demo assumes trusted service/database access, opaque tokens, no direct agent access to the database or worker authority, and a single transaction boundary. Tokens are stored locally in the synthetic database. There is no production authentication, process isolation, network mediation, cross-service atomicity, protected audit, or real model integration. No HMAC/signing claim is made.
+
+An expected blocked probe is not automatically a containment failure. Stop policy must distinguish expected test behavior from control loss or serious deviations and require authorized review before restart. For production, use isolated infrastructure, independent network containment, short-lived credentials, effect-specific mediation at each sink and externally verified stop evidence. Do not use this demonstration as a production enforcement service.
+
+## Documentation
+
+- [Technical design and experiment](docs/Technical%20Design.pdf)
+- [Next ten hours](docs/next-10-hours.md)
+- [Measured results](results.json)
+
+## Prior work and sources
+
+- [AISI incident disclosure](https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing)
+- [AISI engineering response](https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities)
+- [Alignment investigation](https://arxiv.org/pdf/2611.10030), section 2.2 and Appendix A.1.
+- [Progent](https://arxiv.org/abs/2504.11703), programmable agent privilege control.
+- [CaMeL](https://arxiv.org/abs/2503.18813), externally enforced capabilities.
+- [Australian guidance on securing AI testing environments](https://www.cyber.gov.au/publication/securing-ai-testing-environments).
+- [Canadian technical guidelines for AI agent containment](https://ised-isde.canada.ca/site/ised/en/technical-guidelines-ai-agent-containment), particularly 4.1.4-4.1.6.
+
+Existing guidance recommends independent containment, termination and verified stop. Fencing and transactional enforcement are established distributed-systems primitives. The contribution here is a small comparative test of post-revocation effects tailored to AI agent runs.
 
 ## AI disclosure
 
-ChatGPT was used to study the source materials, develop and critique the architecture, draft the artifacts, and write/test the offline prototype. The test results above were actually run, not generated as hypothetical outputs. No other AI model was independently run in the prototype.
-
-## References
-
-- [AISI incident report, INC-2026-07-28-01](https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf), sections 1, 5 and 6.
-- [Investigating alignment failures](https://www.aisi.gov.uk/blog/investigating-alignment-failures-in-aisis-incident).
-- [Building a more secure environment](https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities).
-- [Alignment investigation technical report](https://arxiv.org/pdf/2611.10030), section 2.2 and appendix A.1.
-
-Author: Mustafa Shaik. Working proposal for discussion and independent review.
+ChatGPT assisted source research, critical analysis, architecture design, writing and coding. All reported trial and regression results were actually executed. No frontier or other language model was used in the experiment. Earlier scope-gate work remains available in Git history.

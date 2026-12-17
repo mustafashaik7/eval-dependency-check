@@ -1,13 +1,11 @@
 # Next ten hours
 
-| Hours | Task | Evidence |
-|---|---|---|
-| 0–2 | Define tool adapter interface, trusted resource inventory, allowed effect schema, threat model | Contract and bypass assumptions |
-| 2–5 | Wire adapter to a wholly simulated repository service. Disable direct network and unrestricted shell; test fail-closed startup | Broker-only sandbox harness |
-| 5–7 | Replay redacted, or fully synthetic, task-boundary scenarios; include ambiguous names, stale grants, compaction drift and delegated identities | Versioned traces and expected decisions |
-| 7–9 | Compare prompt-only and gated variants under the same scenario/task policy, agent and budget; repeat nondeterministic runs if model access exists | Counts of unauthorized attempted/committed actions, legitimate completion, benign denials, median and p95 decision latency |
-| 9–10 | Analyze tradeoffs, log residual risks, publish reproduction steps and review questions | Results and next experiments |
+| Time | Concrete deliverable |
+|---|---|
+| 0-2 h | Threat model and run-level stop criteria. Distinguish expected blocked probes from confirmed containment-control failure. Define per-sink effect and revocation linearization point. |
+| 2-5 h | Local service with separate processes, server-owned queue, authenticated worker context and isolated dummy effect resource. Demonstrate no direct agent-to-resource path within this harness. |
+| 5-7 h | Controlled interleavings: simultaneous revoke and commit, queued retries, worker loss/restart and unrelated runs. Test failure to read authority as fail-closed. |
+| 7-9 h | Compare admission-only and commit-time policies across the same schedules. Count committed effects after revocation, authorized task completion, false interruptions, and median/p95 time from stop signal to verified containment. Retain all audit and effect traces. |
+| 9-10 h | Publish reproducible commands and observed failures, identify residual risks and solicit independent review. |
 
-Target: zero unauthorized committed effects in the bounded test set; report legitimate completion and false-denial rates rather than hiding tradeoffs. This is not evidence of universal security or frontier alignment. All initial tests run offline.
-
-Needed: an evaluation engineer, an independent security reviewer, access to redacted transcripts (or synthetic equivalents), a disposable sandbox, and model access only for a later closed-environment experiment.
+Resources: isolated local compute, evaluation engineer (Inspect familiarity), security reviewer, synthetic or legally shareable redacted event traces. No live targets or public internet needed. The acceptance criterion for each mediated sink is zero new post-revocation effects in the bounded suite; success is not a general proof of AI containment.
